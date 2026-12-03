@@ -38,8 +38,7 @@
       setStatus('Corrigeer eerst de niet-opgeslagen instellingen en wacht tot ze zijn opgeslagen.');
       return false;
     }
-    if(routeImportButton.disabled||checkpointImportBusy||checkpointGeocodingBusy||
-       hotelImportBusy||nominatimBusy||(hotelsInitializationStarted&&!hotelsInitialized)) {
+    if(SettingsPage.isBusy()) {
       setStatus('Wacht tot de lopende import of geocodering is afgerond.');
       return false;
     }
@@ -64,7 +63,7 @@
   }
 
   function validateConfig(config) {
-    if(!isScenarioConfig(config))throw new Error('Een schema bevat ongeldige instellingen.');
+    if(!DashboardCommon.isScenarioConfig(config))throw new Error('Een schema bevat ongeldige instellingen.');
     let previousTo=0;
     for(let i=0;i<config.speedZones.length;i++) {
       const zone=config.speedZones[i];

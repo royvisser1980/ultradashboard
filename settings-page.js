@@ -2,6 +2,7 @@ const SettingsPage=(()=>{
   const tabs=[...document.querySelectorAll('[role="tab"]')];
   const tabList=document.querySelector('.settings-tabs');
   const dirty=new Set();
+  const busyChecks=new Set();
   let allowUnload=false;
   let revision=0;
 
@@ -59,6 +60,8 @@ const SettingsPage=(()=>{
       else dirty.delete(name);
     },
     hasUnsavedChanges:()=>dirty.size>0,
+    registerBusyCheck:check=>busyChecks.add(check),
+    isBusy:()=>[...busyChecks].some(check=>check()),
     getRevision:()=>revision,
     allowUnload:confirmedRevision=>{allowUnload=revision===confirmedRevision}
   });

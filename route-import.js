@@ -25,6 +25,8 @@ const routeImportButton=document.querySelector('#routeImportButton');
 const routeImportFile=document.querySelector('#routeImportFile');
 const routeImportStatus=document.querySelector('#routeImportStatus');
 
+SettingsPage.registerBusyCheck(()=>routeImportButton.disabled);
+
 function haversineDistance(a,b) {
   const lat1=a.lat*Math.PI/180,lat2=b.lat*Math.PI/180;
   const dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180;

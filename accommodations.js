@@ -2,7 +2,6 @@ const HOTEL_IMPORT_MARKER_KEY='hotel-workbook-imported';
 const HOTEL_STORE_NAME=AccommodationData.STORE_NAME;
 const HOTEL_METADATA_STORE_NAME=AccommodationData.METADATA_STORE_NAME;
 const DEFAULT_HOTEL_RADIUS_KM=10;
-const MAX_IMPORTED_HOTELS=5000;
 const DEMO_HOTELS=[
   {
     id:'hotel-thuis',
@@ -40,6 +39,9 @@ let nominatimBusy=false,hotelImportBusy=false,hotelRadiusSaveTimer;
 let hotelsInitializationStarted=false,hotelsInitialized=false,hotelMapStarted=false;
 const hotelMessages=new Map();
 const $=selector=>document.querySelector(selector);
+
+SettingsPage.registerBusyCheck(()=>hotelImportBusy||nominatimBusy||
+  (hotelsInitializationStarted&&!hotelsInitialized));
 
 function openHotelDatabase() {
   return AccommodationData.openDatabase(AccommodationData.DATABASE_VERSION);
@@ -410,75 +412,7 @@ async function initializeDemoHotels() {
   await refreshHotels();
 }
 
-const normalizeHeader=SpreadsheetUtils.normalizeHeader;
-
 const normalizeAddress=Geocoding.normalizeAddress;
-
-const spreadsheetText=SpreadsheetUtils.text;
-
-function getHotelImportColumns(headerRow) {
-  const headers=headerRow.map(normalizeHeader);
-  const findColumn=aliases=>headers.findIndex(header=>aliases.includes(header));
-  const columns={
-    name:findColumn([
-      'naam accommodatie','accommodatienaam',
-      'naam slaapplek','slaappleknaam',
-      'naam hotel','hotelnaam'
-    ]),
-    address:findColumn(['adres']),
-    phone:findColumn(['telefoon','telefoonnummer']),
-    website:findColumn(['website','link website','link naar website','link naar de website']),
-    extraInfo:findColumn(['extra info','extra informatie']),
-    latitude:findColumn(['latitude','breedtegraad','lat']),
-    longitude:findColumn(['longitude','lengtegraad','lon','lng'])
-  };
-  if(columns.name<0||columns.address<0) {
-    throw new Error('De eerste rij moet de kolommen "Naam accommodatie" en "Adres" bevatten.');
-  }
-  if((columns.latitude<0)!==(columns.longitude<0)) {
-    throw new Error('Gebruik de kolommen "Latitude" en "Longitude" samen, of laat beide weg.');
-  }
-  return columns;
-}
-
-const parseImportedCoordinate=SpreadsheetUtils.parseCoordinate;
-
-async function parseHotelWorkbook(file) {
-  const rows=await SpreadsheetUtils.readRows(file,MAX_IMPORTED_HOTELS,'accommodaties');
-  const columns=getHotelImportColumns(rows[0]);
-  const hotels=[];
-  for(let index=1;index<rows.length;index++) {
-    const row=rows[index];
-    if(row.every(value=>spreadsheetText(value)===''))continue;
-    let latitude=null,longitude=null;
-    if(columns.latitude>=0) {
-      const latitudeValue=spreadsheetText(row[columns.latitude]);
-      const longitudeValue=spreadsheetText(row[columns.longitude]);
-      if(Boolean(latitudeValue)!==Boolean(longitudeValue)) {
-        throw new Error(`Rij ${index+1}: vul Latitude en Longitude beide in of laat ze allebei leeg.`);
-      }
-      if(latitudeValue&&longitudeValue) {
-        latitude=parseImportedCoordinate(row[columns.latitude],'Latitude',-90,90,index+1);
-        longitude=parseImportedCoordinate(row[columns.longitude],'Longitude',-180,180,index+1);
-      }
-    }
-    const hotel={
-      name:spreadsheetText(row[columns.name]),
-      address:spreadsheetText(row[columns.address]),
-      phone:columns.phone<0?'':spreadsheetText(row[columns.phone]),
-      website:columns.website<0?'':spreadsheetText(row[columns.website]),
-      extraInfo:columns.extraInfo<0?'':spreadsheetText(row[columns.extraInfo]),
-      latitude,
-      longitude
-    };
-    if(!hotel.name||!hotel.address) {
-      throw new Error(`Rij ${index+1}: vul zowel "Naam accommodatie" als "Adres" in.`);
-    }
-    hotels.push(hotel);
-  }
-  if(hotels.length===0)throw new Error('Er zijn geen geldige accommodatiegegevens gevonden.');
-  return hotels;
-}
 
 function createImportedHotelId() {
   if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function') {
@@ -599,7 +533,7 @@ async function importHotelsFromFile() {
   renderHotels();
   setHotelFileStatus('Het bestand wordt in deze browser gecontroleerd en gelezen…');
   try {
-    const importedHotels=await parseHotelWorkbook(file);
+    const importedHotels=await AccommodationWorkbook.parse(file);
     if(!window.confirm(`De import vervangt alle opgeslagen accommodaties door ${importedHotels.length} accommodaties. Doorgaan?`)) {
       setHotelFileStatus('Import geannuleerd; de bestaande accommodaties zijn behouden.');
       return;

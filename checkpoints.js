@@ -3,6 +3,8 @@ const checkpointElement=selector=>document.querySelector(selector);
 let checkpointDatabase=null,savedCheckpoints=[],checkpointImportBusy=false,checkpointGeocodingBusy=false;
 const checkpointMessages=new Map();
 
+SettingsPage.registerBusyCheck(()=>checkpointImportBusy||checkpointGeocodingBusy);
+
 function checkpointImportColumns(headerRow) {
   const headers=headerRow.map(SpreadsheetUtils.normalizeHeader);
   const find=aliases=>headers.findIndex(header=>aliases.includes(header));

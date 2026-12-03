@@ -282,17 +282,6 @@ function addScenario() {
   queueSettingsSave();
 }
 
-function isScenarioConfig(config) {
-  return DashboardCommon.hasSpeedZones(config)&&
-    config.speedZones.every(zone=>zone&&Number.isFinite(Number(zone.fromKm))&&
-      (zone.toKm===null||Number.isFinite(Number(zone.toKm)))&&Number.isFinite(Number(zone.kmPerHour)))&&
-    config.shortBreak&&Number.isFinite(Number(config.shortBreak.rideHours))&&Number.isFinite(Number(config.shortBreak.minutes))&&
-    config.mealBreak&&Number.isFinite(Number(config.mealBreak.hour))&&Number.isFinite(Number(config.mealBreak.minute))&&Number.isFinite(Number(config.mealBreak.minutes))&&
-    config.sleepBreak&&Number.isFinite(Number(config.sleepBreak.startHour))&&
-    Number.isFinite(Number(config.sleepBreak.startMinute||0))&&Number.isFinite(Number(config.sleepBreak.minutes))&&
-    Number.isFinite(Number(config.sleepBreak.minimumRemainingKm));
-}
-
 function readSavedSettings() {
   try {
     const raw=localStorage.getItem(DashboardCommon.SETTINGS_STORAGE_KEY);
@@ -519,7 +508,7 @@ Promise.all([
       setStatus('De opgeslagen starttijd is ongeldig. Kies een nieuwe starttijd en sla deze op.');
     }
     const defaults=DashboardCommon.defaultScenarios(data.schedules);
-    if(defaults.some(scenario=>!isScenarioConfig(scenario.config))) {
+    if(defaults.some(scenario=>!DashboardCommon.isScenarioConfig(scenario.config))) {
       throw new Error('De standaardinstellingen van een schema zijn ongeldig.');
     }
     if(saved&&Array.isArray(saved.scenarios)) {
@@ -529,7 +518,7 @@ Promise.all([
         scenario&&typeof scenario.id==='string'&&scenario.id.length>0&&!ids.has(scenario.id)&&
         ids.add(scenario.id)&&typeof scenario.name==='string'&&scenario.name.trim().length>0&&
         scenario.name.trim().length<=60&&typeof scenario.color==='string'&&
-        /^#[0-9a-f]{6}$/i.test(scenario.color)&&isScenarioConfig(scenario.config)
+        /^#[0-9a-f]{6}$/i.test(scenario.color)&&DashboardCommon.isScenarioConfig(scenario.config)
       );
       if(valid) {
         scenarios=savedScenarios.map(scenario=>({
@@ -542,7 +531,7 @@ Promise.all([
       }
     } else {
       scenarios=defaults.map(scenario=>{
-        const config=saved&&saved[scenario.id]&&isScenarioConfig(saved[scenario.id])?
+        const config=saved&&saved[scenario.id]&&DashboardCommon.isScenarioConfig(saved[scenario.id])?
           saved[scenario.id]:scenario.config;
         return {...scenario,config:JSON.parse(JSON.stringify(config))};
       });
