@@ -1,10 +1,11 @@
 (function(global) {
   const SETTINGS_STORAGE_KEY='ultradashboard.settings';
   const LEGACY_START_STORAGE_KEY='ultradashboard.startTime';
+  const BRAND_COLOR='#025a70';
 
   function defaultScenarios(schedules) {
     return [
-      {id:'fast',name:'Snel schema',color:'#087f5b',config:schedules.fast.config},
+      {id:'fast',name:'Snel schema',color:BRAND_COLOR,config:schedules.fast.config},
       {id:'slow',name:'Langzaam schema',color:'#c2410c',config:schedules.slow.config}
     ];
   }
@@ -16,6 +17,7 @@
   global.DashboardCommon=Object.freeze({
     SETTINGS_STORAGE_KEY,
     LEGACY_START_STORAGE_KEY,
+    BRAND_COLOR,
     defaultScenarios,
     hasSpeedZones
   });

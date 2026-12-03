@@ -7,15 +7,15 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#faf7f2",
-  "theme_color": "#234930",
+  "theme_color": "#025a70",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -25,10 +25,10 @@
     {
       "name": "Accommodaties",
       "short_name": "Accommodaties",
-      "url": "./accommodations.html",
+      "url": "./settings.html#accommodaties",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -37,10 +37,10 @@
     {
       "name": "Schema's",
       "short_name": "Schema's",
-      "url": "./settings.html",
+      "url": "./settings.html#schemas",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }

@@ -2,12 +2,14 @@ const form=document.querySelector('#settingsForm');
 const startInput=document.querySelector('#startDate');
 const scenarioContainer=document.querySelector('#scenarioSettings');
 const status=document.querySelector('#settingsStatus');
-const saveButton=document.querySelector('#saveSettings');
 const routeSettingsContent=document.querySelector('#routeSettingsContent');
 const routeMissingNotice=document.querySelector('#routeMissingNotice');
 const routeMissingMessage=document.querySelector('#routeMissingMessage');
-const setStatus=message=>{status.textContent=message};
-function showRouteMissing(message='Importeer eerst een GPX op de homepage. Daarna kun je hier schema’s instellen en berekenen.') {
+const setStatus=message=>{
+  status.textContent=message;
+  status.classList.toggle('is-error',Boolean(message)&&message!=='Opgeslagen.'&&message!=='Wijzigingen opslaan…');
+};
+function showRouteMissing(message='Importeer eerst een GPX via Route-import. Daarna kun je hier schema’s instellen en berekenen.') {
   routeSettingsContent.hidden=true;
   routeMissingMessage.textContent=message;
   routeMissingNotice.hidden=false;
@@ -18,6 +20,7 @@ let settingsReady=false;
 let scenarios=[];
 let nextScenarioId=1;
 let nextScenarioContentId=1;
+let saveTimer;
 
 function createField(labelText,type,value,fieldName,options={}) {
   const label=document.createElement('label');
@@ -90,6 +93,7 @@ function zoneRow(zone,index,zoneList) {
     updateZoneBounds(zoneList);
     setStatus('');
     updateFinishPreviews();
+    queueSettingsSave();
   });
   row.append(remove);
   return row;
@@ -158,6 +162,7 @@ function renderScenario(scenario) {
     updateScenarioButtons();
     setStatus('');
     updateFinishPreviews();
+    queueSettingsSave();
   });
   actions.append(moveUp,moveDown,removeScenario);
   headingRow.append(heading,actions);
@@ -223,6 +228,7 @@ function renderScenario(scenario) {
     updateZoneBounds(zoneList);
     setStatus('');
     updateFinishPreviews();
+    queueSettingsSave();
   });
   content.append(addButton);
   const finishPreview=document.createElement('div');
@@ -254,6 +260,7 @@ function moveScenario(scenario,direction) {
   scenarios.splice(to,0,scenario);
   scenarios.forEach(item=>scenarioContainer.append(item.card));
   updateScenarioButtons();
+  queueSettingsSave();
 }
 
 function addScenario() {
@@ -264,7 +271,7 @@ function addScenario() {
   const scenario={
     id:`scenario-${nextScenarioId++}`,
     name:`Schema ${scenarios.length+1}`,
-    color:'#0f766e',
+    color:DashboardCommon.BRAND_COLOR,
     config:JSON.parse(JSON.stringify(config))
   };
   scenarios.push(scenario);
@@ -272,6 +279,7 @@ function addScenario() {
   updateScenarioButtons();
   setStatus('');
   updateFinishPreviews();
+  queueSettingsSave();
 }
 
 function isScenarioConfig(config) {
@@ -429,31 +437,39 @@ function updateFinishPreviews() {
   }
 }
 
-form.addEventListener('input',updateFinishPreviews);
-form.addEventListener('change',updateFinishPreviews);
-addScenarioButton.addEventListener('click',addScenario);
+function queueSettingsSave() {
+  if(!settingsReady)return;
+  SettingsPage.setDirty('schemas',true);
+  setStatus('Wijzigingen opslaan…');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveSettings,500);
+}
 
-form.addEventListener('submit',event=>{
-  event.preventDefault();
+form.addEventListener('input',()=>{
+  updateFinishPreviews();
+  queueSettingsSave();
+});
+form.addEventListener('change',()=>{
+  updateFinishPreviews();
+  queueSettingsSave();
+});
+addScenarioButton.addEventListener('click',addScenario);
+form.addEventListener('submit',event=>event.preventDefault());
+
+function saveSettings() {
   if(!settingsReady)return;
   if(!startInput.value||Number.isNaN(new Date(startInput.value).getTime())) {
-    setStatus('Vul een geldige startdatum en -tijd in.');
-    startInput.focus();
+    setStatus('Niet opgeslagen: vul een geldige startdatum en -tijd in.');
     return;
   }
-  const previousSettings=readSavedSettings();
-  const saved={start:`${startInput.value}:00`,scenarios:[]};
-  if(previousSettings&&previousSettings.hotelRadiusKm!==undefined) {
-    saved.hotelRadiusKm=previousSettings.hotelRadiusKm;
-  }
+  const savedScenarios=[];
   for(const scenario of scenarios) {
     const result=readScenarioConfig(scenario);
     if(result.error) {
-      setStatus(result.error);
-      scenario.card.scrollIntoView({behavior:'smooth',block:'center'});
+      setStatus(`Niet opgeslagen: ${result.error}`);
       return;
     }
-    saved.scenarios.push({
+    savedScenarios.push({
       id:scenario.id,
       name:result.name,
       color:result.color,
@@ -461,14 +477,21 @@ form.addEventListener('submit',event=>{
     });
   }
   try {
+    const raw=localStorage.getItem(DashboardCommon.SETTINGS_STORAGE_KEY);
+    const saved=raw?JSON.parse(raw):{};
+    if(!saved||typeof saved!=='object'||Array.isArray(saved)) {
+      throw new Error('De opgeslagen instellingen zijn ongeldig.');
+    }
+    saved.start=`${startInput.value}:00`;
+    saved.scenarios=savedScenarios;
     localStorage.setItem(DashboardCommon.SETTINGS_STORAGE_KEY,JSON.stringify(saved));
+    SettingsPage.setDirty('schemas',false);
+    setStatus('Opgeslagen.');
   } catch(error) {
-    console.error(error);
+    console.error('De schema-instellingen konden niet worden opgeslagen.',error);
     setStatus('De instellingen konden niet in browseropslag worden opgeslagen.');
-    return;
   }
-  window.location.href='index.html';
-});
+}
 
 Promise.all([
   fetch('data.json').then(response=>{
@@ -530,7 +553,6 @@ Promise.all([
       if(match)nextScenarioId=Math.max(nextScenarioId,Number(match[1])+1);
     });
     settingsReady=true;
-    saveButton.disabled=false;
     addScenarioButton.disabled=false;
     updateScenarioButtons();
     updateFinishPreviews();

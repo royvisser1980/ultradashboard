@@ -1,6 +1,7 @@
 const Geocoding=(()=>{
   const REQUEST_INTERVAL_MS=1500;
   let lastRequestAt=0;
+  let queue=Promise.resolve();
 
   function normalizeAddress(value) {
     return String(value??'')
@@ -13,7 +14,7 @@ const Geocoding=(()=>{
       .toLocaleLowerCase('nl-NL');
   }
 
-  async function search(address) {
+  async function performSearch(address) {
     const delay=Math.max(0,REQUEST_INTERVAL_MS-(Date.now()-lastRequestAt));
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
     lastRequestAt=Date.now();
@@ -35,6 +36,13 @@ const Geocoding=(()=>{
       throw new Error('Nominatim gaf ongeldige coördinaten terug.');
     }
     return {latitude,longitude};
+  }
+
+  function search(address) {
+    const request=queue.then(()=>performSearch(address));
+    // Keep later requests available while the caller receives this failure.
+    queue=request.catch(()=>{});
+    return request;
   }
 
   return Object.freeze({normalizeAddress,search});

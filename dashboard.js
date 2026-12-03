@@ -512,7 +512,7 @@ function initMap() {
       });
       map.addLayer( {
         id:'route-line',type:'line',source:'route',paint: {
-          'line-color':'#234930','line-width':5,'line-opacity':.9
+          'line-color':DashboardCommon.BRAND_COLOR,'line-width':5,'line-opacity':.9
         }
       });
       map.addSource('dashboard-checkpoints',{
@@ -570,7 +570,7 @@ function initMap() {
       dot.style.border='3px solid #fff';
       dot.style.borderRadius='50%';
       dot.style.background=CURRENT_KM_COLOR;
-      dot.style.boxShadow='0 2px 8px #17211d66';
+      dot.style.boxShadow='0 2px 8px #17212666';
       dot.style.cursor='grab';
       marker=new maplibregl.Marker( {
         element:dot,draggable:true
@@ -623,8 +623,8 @@ function drawProfile() {
   max=Math.ceil(max/50)*50;
   const X=k=>pad.l+k/DATA.total*(w-pad.l-pad.r),Y=e=>pad.t+(max-e)/(max-min||1)*(h-pad.t-pad.b);
   ctx.clearRect(0,0,w,h);
-  ctx.strokeStyle='#e2e8e5';
-  ctx.fillStyle='#66736d';
+  ctx.strokeStyle='#e2ebed';
+  ctx.fillStyle='#66757a';
   ctx.font='12px system-ui';
   ctx.textAlign='right';
   for(let i=0;
@@ -641,7 +641,7 @@ function drawProfile() {
   ctx.lineTo(X(DATA.total),h-pad.b);
   ctx.lineTo(X(0),h-pad.b);
   ctx.closePath();
-  ctx.fillStyle='#d9e6df';
+  ctx.fillStyle='#d9eaed';
   ctx.fill();
   if($('#showProfileCheckpoints').checked) {
     ctx.save();
@@ -658,14 +658,14 @@ function drawProfile() {
   }
   ctx.beginPath();
   DATA.route.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[3])):ctx.moveTo(X(p[0]),Y(p[3])));
-  ctx.strokeStyle='#234930';
+  ctx.strokeStyle=DashboardCommon.BRAND_COLOR;
   ctx.lineWidth=2;
   ctx.stroke();
   for(let i=0;
   i<=5;
   i++) {
     let k=DATA.total*i/5,x=X(k);
-    ctx.fillStyle='#66736d';
+    ctx.fillStyle='#66757a';
     ctx.textAlign='center';
     ctx.fillText(Math.round(k)+' km',x,h-7)
   }let x=X(cursorKm);
@@ -725,8 +725,8 @@ function drawProfile() {
   progressContext.clearRect(0,0,width,height);
   progressContext.font='12px system-ui';
   progressContext.lineWidth=1;
-  progressContext.strokeStyle='#e2e8e5';
-  progressContext.fillStyle='#66736d';
+  progressContext.strokeStyle='#e2ebed';
+  progressContext.fillStyle='#66757a';
   progressContext.textAlign='right';
   progressContext.textBaseline='middle';
   for(let tick=0;tick<=5;tick++) {
@@ -765,7 +765,7 @@ function drawProfile() {
   progressContext.rotate(-Math.PI/2);
   progressContext.textAlign='center';
   progressContext.textBaseline='middle';
-  progressContext.fillStyle='#66736d';
+  progressContext.fillStyle='#66757a';
   progressContext.fillText('Afgelegd (km)',0,0);
   progressContext.restore();
   progressContext.textAlign='center';
@@ -874,7 +874,7 @@ function showRouteUnavailable(reason) {
   checkpointRouteReady=false;
   checkpointRouteUnavailable=true;
   renderCheckpointOverview();
-  const guidance='Importeer eerst een GPX via Routeimport om het dashboard en de schema-berekeningen te vullen.';
+  const guidance='Importeer eerst een GPX via Instellingen > Route-import om het dashboard en de schema-berekeningen te vullen.';
   const message=reason?`${reason} ${guidance}`:guidance;
   input.disabled=true;
   input.value='';

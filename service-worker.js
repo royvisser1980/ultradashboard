@@ -1,29 +1,30 @@
-const CACHE_NAME='ultradashboard-pwa-v14';
+const CACHE_NAME='ultradashboard-pwa-v19';
 const APP_SHELL=[
   './index.html',
   './accommodations.html',
   './checkpoints.html',
   './settings.html',
-  './styles.css?v=12',
-  './dashboard-common.js?v=1',
+  './styles.css?v=17',
+  './dashboard-common.js?v=2',
   './accommodation-data.js?v=1',
-  './geocoding.js?v=1',
-  './dashboard.js?v=4',
+  './geocoding.js?v=2',
+  './dashboard.js?v=6',
   './checkpoint-data.js?v=2',
-  './settings.js?v=2',
+  './settings-page.js?v=2',
+  './settings.js?v=4',
   './schedule.js?v=2',
   './route-storage.js?v=1',
-  './route-import.js?v=2',
+  './route-import.js?v=3',
   './accommodation-map.js?v=4',
   './spreadsheet-utils.js?v=1',
-  './accommodations.js?v=8',
-  './checkpoints.js?v=3',
+  './accommodations.js?v=10',
+  './checkpoints.js?v=4',
   './pwa.js?v=1',
   './data.json',
-  './borderline700-logo.png',
-  './icon-192.png',
-  './icon-512.png',
-  './manifest.webmanifest'
+  './borderline700-logo.png?v=2',
+  './icon-192.png?v=2',
+  './icon-512.png?v=2',
+  './manifest.webmanifest?v=2'
 ];
 
 self.addEventListener('install',event=>{

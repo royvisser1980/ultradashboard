@@ -286,10 +286,18 @@ routeImportFile.addEventListener('change',async()=>{
   routeImportStatus.textContent='GPX en gemeentegrenzen worden verwerkt…';
   try {
     const routeData=await createRouteData(file);
+    const warning=SettingsPage.hasUnsavedChanges()?
+      '\nNiet-opgeslagen instellingen gaan daarbij verloren.':'';
+    if(!window.confirm(`De import vervangt de bestaande route en herlaadt de instellingenpagina. Lopende imports en geocodering worden onderbroken.${warning}\nDoorgaan?`)) {
+      routeImportStatus.textContent='Import geannuleerd; de bestaande route is behouden.';
+      return;
+    }
+    const confirmedRevision=SettingsPage.getRevision();
     await RouteStorage.save(routeData);
     routeImportStatus.textContent=
       `Route opgeslagen in de browsercache (${routeData.route.length} routepunten, `+
-      `${routeData.places.length} gemeentevakken). Het dashboard wordt geladen.`;
+      `${routeData.places.length} gemeentevakken). Herlaad de pagina om de route overal te vernieuwen.`;
+    SettingsPage.allowUnload(confirmedRevision);
     location.reload();
   } catch(error) {
     console.error('De GPX-import is mislukt.',error);

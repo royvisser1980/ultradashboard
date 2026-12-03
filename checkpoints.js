@@ -133,6 +133,10 @@ async function importCheckpointsFromFile() {
   checkpointElement('#checkpointFileStatus').textContent='Het bestand wordt gecontroleerd en gelezen…';
   try {
     const checkpoints=await parseCheckpointWorkbook(file);
+    if(!window.confirm(`De import vervangt alle opgeslagen checkpoints door ${checkpoints.length} checkpoints. Doorgaan?`)) {
+      checkpointElement('#checkpointFileStatus').textContent='Import geannuleerd; de bestaande checkpoints zijn behouden.';
+      return;
+    }
     const result=await CheckpointData.replaceImported(checkpointDatabase,checkpoints);
     savedCheckpoints=result.checkpoints;
     checkpointMessages.clear();

@@ -36,7 +36,8 @@ const DEMO_HOTELS=[
   geocoder:null
 }));
 let hotelDatabase=null,savedHotels=[],hotelMap=null,hotelMapLayer=null,hotelRouteCoordinates=null;
-let nominatimBusy=false,hotelImportBusy=false;
+let nominatimBusy=false,hotelImportBusy=false,hotelRadiusSaveTimer;
+let hotelsInitializationStarted=false,hotelsInitialized=false,hotelMapStarted=false;
 const hotelMessages=new Map();
 const $=selector=>document.querySelector(selector);
 
@@ -45,7 +46,9 @@ function openHotelDatabase() {
 }
 
 function setHotelRadiusStatus(message) {
-  $('#hotelRadiusStatus').textContent=message;
+  const status=$('#hotelRadiusStatus');
+  status.textContent=message;
+  status.classList.toggle('is-error',Boolean(message)&&message!=='Opgeslagen.'&&message!=='Wijzigingen opslaan…');
 }
 
 function loadHotelRadiusSetting() {
@@ -76,12 +79,10 @@ function loadHotelRadiusSetting() {
   }
 }
 
-function saveHotelRadiusSetting(event) {
-  event.preventDefault();
+function saveHotelRadiusSetting() {
   const input=$('#hotelRadiusKm');
   if(!input.value.trim()||!input.checkValidity()) {
-    setHotelRadiusStatus('Vul een geldige zoekstraal van 0 km of meer in.');
-    input.focus();
+    setHotelRadiusStatus('Niet opgeslagen: vul een geldige zoekstraal van 0 km of meer in.');
     return;
   }
   try {
@@ -90,11 +91,15 @@ function saveHotelRadiusSetting(event) {
     if(!settings||typeof settings!=='object'||Array.isArray(settings)) {
       throw new Error('De opgeslagen instellingen zijn ongeldig.');
     }
+    if(!raw) {
+      const legacyStart=localStorage.getItem(DashboardCommon.LEGACY_START_STORAGE_KEY);
+      if(legacyStart)settings.start=legacyStart;
+    }
     const radius=Number(input.value);
     settings.hotelRadiusKm=radius;
     localStorage.setItem(DashboardCommon.SETTINGS_STORAGE_KEY,JSON.stringify(settings));
-    const formattedRadius=new Intl.NumberFormat('nl-NL',{maximumFractionDigits:1}).format(radius);
-    setHotelRadiusStatus(`Zoekstraal opgeslagen: ${formattedRadius} km.`);
+    SettingsPage.setDirty('radius',false);
+    setHotelRadiusStatus('Opgeslagen.');
   } catch(error) {
     console.error('De zoekstraal voor accommodaties kon niet in browseropslag worden opgeslagen.',error);
     setHotelRadiusStatus(error.message||'De zoekstraal kon niet worden opgeslagen.');
@@ -319,7 +324,7 @@ function initializeHotelMap() {
             type:'line',
             source:'route',
             paint:{
-              'line-color':'#234930',
+              'line-color':DashboardCommon.BRAND_COLOR,
               'line-width':5,
               'line-opacity':0.9
             }
@@ -329,7 +334,7 @@ function initializeHotelMap() {
           setHotelRouteVisibility();
           fitHotelMapToRouteAndHotels();
         } else {
-          $('#hotelMapWarn').textContent='Importeer eerst een GPX op de homepage om de route op deze kaart te tonen.';
+          $('#hotelMapWarn').textContent='Importeer eerst een GPX via Route-import om de route op deze kaart te tonen.';
           $('#hotelMapWarn').style.display='block';
           hotelMapLayer.setHotels(savedHotels,true);
         }
@@ -595,6 +600,10 @@ async function importHotelsFromFile() {
   setHotelFileStatus('Het bestand wordt in deze browser gecontroleerd en gelezen…');
   try {
     const importedHotels=await parseHotelWorkbook(file);
+    if(!window.confirm(`De import vervangt alle opgeslagen accommodaties door ${importedHotels.length} accommodaties. Doorgaan?`)) {
+      setHotelFileStatus('Import geannuleerd; de bestaande accommodaties zijn behouden.');
+      return;
+    }
     const result=await replaceHotelsWithImport(importedHotels);
     hotelMessages.clear();
     $('#hotelWorkbook').value='';
@@ -698,14 +707,40 @@ $('#geocodeAllHotels').addEventListener('click',geocodeMissingHotels);
 $('#hotelWorkbook').addEventListener('change',updateHotelControls);
 $('#importHotels').addEventListener('click',importHotelsFromFile);
 $('#exportHotels').addEventListener('click',exportHotelsToWorkbook);
-$('#hotelRadiusForm').addEventListener('submit',saveHotelRadiusSetting);
+$('#hotelRadiusForm').addEventListener('submit',event=>event.preventDefault());
+$('#hotelRadiusKm').addEventListener('input',()=>{
+  SettingsPage.setDirty('radius',true);
+  setHotelRadiusStatus('Wijzigingen opslaan…');
+  clearTimeout(hotelRadiusSaveTimer);
+  hotelRadiusSaveTimer=setTimeout(saveHotelRadiusSetting,500);
+});
 $('#showHotelRoute').addEventListener('change',setHotelRouteVisibility);
 loadHotelRadiusSetting();
 initializeHotelCollapsibleCards();
 
-initializeDemoHotels().catch(error=>{
-  console.error('De voorbeeldaccommodaties konden niet uit IndexedDB worden opgehaald.',error);
-  setHotelStatus(error.message||'De accommodaties konden niet uit de lokale browseropslag worden geladen.');
-}).finally(()=>{
-  initializeHotelMap();
-});
+function showHotelMapWhenReady() {
+  if(!hotelsInitialized||$('#panel-accommodaties').hidden)return;
+  if(!hotelMapStarted) {
+    hotelMapStarted=true;
+    initializeHotelMap();
+  } else if(hotelMap) {
+    requestAnimationFrame(()=>hotelMap.resize());
+  }
+}
+function showAccommodationTab() {
+  if($('#panel-accommodaties').hidden)return;
+  if(!hotelsInitializationStarted) {
+    hotelsInitializationStarted=true;
+    initializeDemoHotels().catch(error=>{
+      console.error('De voorbeeldaccommodaties konden niet uit IndexedDB worden opgehaald.',error);
+      setHotelStatus(error.message||'De accommodaties konden niet uit de lokale browseropslag worden geladen.');
+    }).finally(()=>{
+      hotelsInitialized=true;
+      showHotelMapWhenReady();
+    });
+    return;
+  }
+  showHotelMapWhenReady();
+}
+window.addEventListener('settings-tab-change',showAccommodationTab);
+showAccommodationTab();
