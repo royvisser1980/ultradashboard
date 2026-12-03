@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
     <title>Instellingen - Ultraplanner</title>
     <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
-    <link href="styles.css?v=18" rel="stylesheet">
+    <link href="styles.css?v=21" rel="stylesheet">
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
       integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"
@@ -28,7 +28,7 @@
       </header>
       <p class="settings-tabs-hint">Veeg om meer tabbladen te zien.</p>
       <div class="settings-tabs" role="tablist" aria-label="Instellingen">
-        <button id="tab-route-import" role="tab" type="button" aria-controls="panel-route-import">Route-import</button>
+        <button id="tab-route-import" role="tab" type="button" aria-controls="panel-route-import">Route</button>
         <button id="tab-checkpoints" role="tab" type="button" aria-controls="panel-checkpoints">Checkpoints</button>
         <button id="tab-schemas" role="tab" type="button" aria-controls="panel-schemas">Schema's</button>
         <button id="tab-accommodaties" role="tab" type="button" aria-controls="panel-accommodaties">Accommodaties</button>
@@ -37,7 +37,7 @@
       <section id="panel-route-import" role="tabpanel" aria-labelledby="tab-route-import" hidden>
         <div class="card">
           <h2>Route importeren</h2>
-          <p>Importeer een GPX-bestand. De import vervangt de bestaande route in deze browser.</p>
+          <p>Importeer een GPX-bestand. De import vervangt de bestaande route.</p>
           <button id="routeImportButton" class="button button-secondary" type="button">GPX importeren</button>
           <input id="routeImportFile" type="file" accept=".gpx,application/gpx+xml" hidden>
           <p id="routeImportStatus" class="small" role="status" aria-live="polite"></p>
@@ -45,18 +45,23 @@
       </section>
       <section id="panel-checkpoints" role="tabpanel" aria-labelledby="tab-checkpoints" hidden>
       <section class="card hotel-import-card" aria-labelledby="checkpointImportHeading">
-        <h2 id="checkpointImportHeading">Checkpoints importeren en exporteren</h2>
-        <p class="small">
-          Gebruik het eerste werkblad met de kolommen Naam checkpoint, Adres, Latitude, Longitude, Cut-off en Extra info.
-          Per checkpoint zijn een naam en een adres en/of coördinaten verplicht. Vul Latitude en Longitude samen in
-          (Latitude: -90 t/m 90; Longitude: -180 t/m 180). Cut-off en Extra info zijn optioneel.
-          Voor routeafstand en doorkomsttijd op de homepage zijn coördinaten nodig; de Excelvolgorde is de routevolgorde.
-          Voor vergelijking op de homepage gebruikt een cut-off het formaat JJJJ-MM-DD UU:MM of DD-MM-JJJJ UU:MM,
-          als tekst of opgemaakte Excel-datum en -tijd, in de lokale tijd van deze browser.
-          De import vervangt alle checkpoints in deze browser, maar wijzigt geen accommodaties.
-          Coördinaten uit Excel krijgen voorrang; anders blijven eerder opgeslagen coördinaten bij hetzelfde adres behouden.
-          Als er nog geen checkpoints zijn, downloadt de export een leeg template.
-        </p>
+        <div class="import-help-heading">
+          <h2 id="checkpointImportHeading">Checkpoints importeren en exporteren</h2>
+          <details class="import-help">
+            <summary aria-label="Uitleg over checkpoints importeren en exporteren">i</summary>
+            <div class="import-help-content small">
+              Gebruik het eerste werkblad met de kolommen Naam checkpoint, Adres, Latitude, Longitude, Cut-off en Extra info.
+              Per checkpoint zijn een naam en een adres en/of coördinaten verplicht. Vul Latitude en Longitude samen in
+              (Latitude: -90 t/m 90; Longitude: -180 t/m 180). Cut-off en Extra info zijn optioneel.
+              Voor routeafstand en doorkomsttijd op de homepage zijn coördinaten nodig; de Excelvolgorde is de routevolgorde.
+              Voor vergelijking op de homepage gebruikt een cut-off het formaat JJJJ-MM-DD UU:MM of DD-MM-JJJJ UU:MM,
+              als tekst of opgemaakte Excel-datum en -tijd, in de lokale tijd van deze browser.
+              De import vervangt alle checkpoints in deze browser, maar wijzigt geen accommodaties.
+              Coördinaten uit Excel krijgen voorrang; anders blijven eerder opgeslagen coördinaten bij hetzelfde adres behouden.
+              Als er nog geen checkpoints zijn, downloadt de export een leeg template.
+            </div>
+          </details>
+        </div>
         <div class="hotel-import-controls">
           <label for="checkpointWorkbook">Excelbestand (.xlsx)</label>
           <input id="checkpointWorkbook" type="file"
@@ -87,11 +92,9 @@
         </div>
         <div id="checkpointList" class="hotel-list"></div>
         <p class="small">
-          Bij geocodering wordt het adres naar
-          <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Nominatim</a>
-          gestuurd. Er wordt maximaal één verzoek per 1,5 seconde verstuurd; resultaten worden lokaal bewaard.
+          Adressen worden voor geocodering naar Nominatim gestuurd.
           Geocodering: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
-          Zie ook het <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Nominatim-gebruikersbeleid</a>.
+          <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Nominatim-gebruiksbeleid</a>.
         </p>
       </section>
       </section>
@@ -109,39 +112,43 @@
             <button class="button button-secondary" id="addScenario" type="button" disabled>Schema toevoegen</button>
           </div>
           <div id="scenarioSettings" class="scenario-settings-grid"></div>
-          <p class="settings-status" id="settingsStatus" role="status" aria-live="polite">Wijzigingen worden automatisch opgeslagen.</p>
+          <p class="settings-status" id="settingsStatus" role="status" aria-live="polite"></p>
         </div>
         <section id="routeMissingNotice" class="card route-empty-state" hidden>
           <h2>Geen routedata beschikbaar</h2>
           <p id="routeMissingMessage">
-            Importeer eerst een GPX via Route-import. Daarna kun je hier schema's instellen en berekenen.
+            Importeer eerst een GPX via Route. Daarna kun je hier schema's instellen en berekenen.
           </p>
-          <a class="button button-primary" href="#route-import">Naar routeimport</a>
+          <a class="button button-primary" href="#route-import">Naar Route</a>
         </section>
       </form>
       </section>
       <section id="panel-accommodaties" role="tabpanel" aria-labelledby="tab-accommodaties" hidden>
       <section class="card hotel-radius-card" aria-labelledby="hotelRadiusHeading">
         <h2 id="hotelRadiusHeading">Zoekstraal accommodaties</h2>
-        <p class="small">De straal wordt hemelsbreed gemeten vanaf het geselecteerde routepunt op de homepage.</p>
         <form id="hotelRadiusForm" class="hotel-radius-form" novalidate>
           <label class="settings-field" for="hotelRadiusKm">
             <span>Zoekstraal (km)</span>
             <input id="hotelRadiusKm" name="hotelRadiusKm" type="number" min="0" step="0.1" required>
           </label>
         </form>
-        <p id="hotelRadiusStatus" class="settings-status hotel-radius-status" role="status" aria-live="polite">Wijzigingen worden automatisch opgeslagen.</p>
+        <p id="hotelRadiusStatus" class="settings-status hotel-radius-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="card hotel-import-card" aria-labelledby="hotelImportHeading">
-        <h2 id="hotelImportHeading">Accommodaties importeren en exporteren</h2>
-        <p class="small">
-          Gebruik in het eerste werkblad de eerste rij als kolomkoppen: Naam accommodatie en Adres zijn verplicht;
-          Telefoon, Website, Extra info, Latitude en Longitude zijn optioneel. Vul Latitude en Longitude samen in
-          (Latitude: -90 t/m 90; Longitude: -180 t/m 180) of laat beide leeg. De import vervangt alle accommodaties;
-          coördinaten uit Excel worden overgenomen en anders behouden bij een overeenkomend adres. Een export bevat de
-          huidige accommodatiegegevens en bekende coördinaten uit deze browser.
-        </p>
+        <div class="import-help-heading">
+          <h2 id="hotelImportHeading">Accommodaties importeren en exporteren</h2>
+          <details class="import-help">
+            <summary aria-label="Uitleg over accommodaties importeren en exporteren">i</summary>
+            <div class="import-help-content small">
+              Gebruik in het eerste werkblad de eerste rij als kolomkoppen: Naam accommodatie en Adres zijn verplicht;
+              Telefoon, Website, Extra info, Latitude en Longitude zijn optioneel. Vul Latitude en Longitude samen in
+              (Latitude: -90 t/m 90; Longitude: -180 t/m 180) of laat beide leeg. De import vervangt alle accommodaties;
+              coördinaten uit Excel worden overgenomen en anders behouden bij een overeenkomend adres. Een export bevat de
+              huidige accommodatiegegevens en bekende coördinaten uit deze browser.
+            </div>
+          </details>
+        </div>
         <div class="hotel-import-controls">
           <label for="hotelWorkbook">Excelbestand (.xlsx)</label>
           <input id="hotelWorkbook" type="file"
@@ -178,11 +185,9 @@
           </div>
           <div id="hotelList" class="hotel-list"></div>
           <p class="small">
-            Bij geocodering wordt het adres naar
-            <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Nominatim</a>
-            gestuurd. Er wordt maximaal één verzoek per 1,5 seconde verstuurd; resultaten worden lokaal bewaard.
+            Adressen worden voor geocodering naar Nominatim gestuurd.
             Geocodering: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
-            Zie ook het <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Nominatim-gebruikersbeleid</a>.
+            <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">Nominatim-gebruiksbeleid</a>.
           </p>
         </div>
       </section>
@@ -211,12 +216,17 @@
       </div>
       <details class="card settings-backup">
         <summary>Alle gegevens overzetten</summary>
-        <p class="small">
-          Download één JSON-back-up met de route, instellingen, checkpoints, accommodaties en opgeslagen coördinaten.
-          Importeren vervangt alle bestaande gegevens in deze browser. Bewaar het bestand zorgvuldig: het kan adressen
-          en andere persoonlijke gegevens bevatten. Import en export gebeuren lokaal, zonder externe dienst.
-          Sluit andere Ultraplanner-tabbladen voordat je importeert.
-        </p>
+        <div class="import-help-heading">
+          <details class="import-help">
+            <summary aria-label="Uitleg over alle gegevens overzetten">i</summary>
+            <div class="import-help-content small">
+              Download één JSON-back-up met de route, instellingen, checkpoints, accommodaties en opgeslagen coördinaten.
+              Importeren vervangt alle bestaande gegevens in deze browser. Bewaar het bestand zorgvuldig: het kan adressen
+              en andere persoonlijke gegevens bevatten. Import en export gebeuren lokaal, zonder externe dienst.
+              Sluit andere Ultraplanner-tabbladen voordat je importeert.
+            </div>
+          </details>
+        </div>
         <div class="hotel-import-controls">
           <button id="exportBackup" class="button button-secondary" type="button">Alle gegevens downloaden</button>
           <label for="backupFile">Back-upbestand (.json)</label>
@@ -236,12 +246,12 @@
     <script src="accommodation-data.js?v=2"></script>
     <script src="geocoding.js?v=2"></script>
     <script src="checkpoint-data.js?v=3"></script>
-    <script src="accommodation-map.js?v=4"></script>
-    <script src="settings-page.js?v=3"></script>
+    <script src="accommodation-map.js?v=5"></script>
+    <script src="settings-page.js?v=5"></script>
     <script src="route-import.js?v=4"></script>
-    <script src="settings.js?v=5"></script>
-    <script src="checkpoints.js?v=5"></script>
-    <script src="accommodations.js?v=11"></script>
+    <script src="settings.js?v=6"></script>
+    <script src="checkpoints.js?v=6"></script>
+    <script src="accommodations.js?v=12"></script>
     <script src="backup.js?v=2"></script>
     <script src="pwa.js?v=1"></script>
   </body>

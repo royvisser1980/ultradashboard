@@ -9,7 +9,7 @@ const setStatus=message=>{
   status.textContent=message;
   status.classList.toggle('is-error',Boolean(message)&&message!=='Opgeslagen.'&&message!=='Wijzigingen opslaan…');
 };
-function showRouteMissing(message='Importeer eerst een GPX via Route-import. Daarna kun je hier schema’s instellen en berekenen.') {
+function showRouteMissing(message='Importeer eerst een GPX via Route. Daarna kun je hier schema’s instellen en berekenen.') {
   routeSettingsContent.hidden=true;
   routeMissingMessage.textContent=message;
   routeMissingNotice.hidden=false;

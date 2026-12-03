@@ -336,7 +336,7 @@ function initializeHotelMap() {
           setHotelRouteVisibility();
           fitHotelMapToRouteAndHotels();
         } else {
-          $('#hotelMapWarn').textContent='Importeer eerst een GPX via Route-import om de route op deze kaart te tonen.';
+          $('#hotelMapWarn').textContent='Importeer eerst een GPX via Route om de route op deze kaart te tonen.';
           $('#hotelMapWarn').style.display='block';
           hotelMapLayer.setHotels(savedHotels,true);
         }

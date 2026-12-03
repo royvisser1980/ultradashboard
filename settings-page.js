@@ -28,6 +28,29 @@ const SettingsPage=(()=>{
     window.dispatchEvent(new CustomEvent('settings-tab-change',{detail:selected.id.slice(4)}));
   }
 
+  for(const details of document.querySelectorAll('.import-help')) {
+    const summary=details.querySelector('summary');
+    let pinned=false;
+    details.addEventListener('pointerenter',event=>{
+      if(event.pointerType==='mouse')details.open=true;
+    });
+    details.addEventListener('pointerleave',event=>{
+      if(event.pointerType==='mouse'&&!pinned)details.open=false;
+    });
+    summary.addEventListener('click',event=>{
+      event.preventDefault();
+      pinned=!pinned;
+      details.open=pinned;
+    });
+    details.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||!details.open)return;
+      event.preventDefault();
+      pinned=false;
+      details.open=false;
+      summary.focus();
+    });
+  }
+
   for(const tab of tabs) {
     tab.addEventListener('click',()=>{location.hash=tab.id.slice(4)});
     tab.addEventListener('keydown',event=>{

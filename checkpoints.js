@@ -76,7 +76,7 @@ function renderCheckpoints() {
     'Geen ontbrekende coördinaten met adres';
   updateCheckpointControls();
   checkpointElement('#checkpointStatus').textContent=savedCheckpoints.length?
-    `${savedCheckpoints.length} checkpoints opgeslagen in deze browser.`:
+    '':
     'Er zijn nog geen checkpoints geïmporteerd.';
   for(const [index,checkpoint] of savedCheckpoints.entries()) {
     const article=document.createElement('article');

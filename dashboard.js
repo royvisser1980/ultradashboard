@@ -53,9 +53,7 @@ function interp(k) {
       return new Date(dt(s.t0).getTime()+f*(dt(s.t1)-dt(s.t0))).toISOString()
     }
   }return sc.finish
-} const routeEnd=()=>DATA.route[DATA.route.length-1][0];
-const scenarioFinish=sc=>arrival(sc,routeEnd());
-function pauseText(p) {
+} function pauseText(p) {
   if(!p)return 'Geen';
   const hours=Math.floor(p.minutes/60),remainingMinutes=p.minutes%60;
   const duration=p.minutes>60?
@@ -396,7 +394,7 @@ function renderNearbyHotels(routePoint) {
     row.append(details,distance);
     list.append(row);
   }
-  status.textContent=`${nearbyHotels.length} ${nearbyHotels.length===1?'accommodatie':'accommodaties'} binnen ${radiusText} km van het geselecteerde routepunt.`;
+  status.textContent='';
 }
 function loadNearbyHotels() {
   readStoredHotels().then(hotels=>{
@@ -409,8 +407,8 @@ function loadNearbyHotels() {
     console.error('De accommodatiegegevens konden niet uit browseropslag worden geladen.',error);
     hotelDataLoaded=true;
     hotelDataError=error.message||'De opgeslagen accommodaties konden niet worden geladen.';
-    $('#dashboardHotelStatus').textContent=`Accommodatiegegevens niet beschikbaar: ${hotelDataError}`;
     if(dashboardHotelLayer)dashboardHotelLayer.setHotels([]);
+    $('#dashboardHotelStatus').textContent=`Accommodatiegegevens niet beschikbaar: ${hotelDataError}`;
     renderNearbyHotels(interp(cursorKm));
   });
 }
@@ -469,7 +467,8 @@ function initMap() {
         sourceId:'dashboard-accommodations',
         layerId:'dashboard-accommodation-markers',
         toggle:$('#showDashboardHotels'),
-        status:$('#dashboardHotelStatus')
+        status:$('#dashboardHotelStatus'),
+        showCount:false
       });
       map.moveLayer('dashboard-checkpoint-markers');
       dashboardHotelLayer.setHotels(storedHotels);
@@ -561,19 +560,17 @@ function drawProfile() {
   ctx.closePath();
   ctx.fillStyle='#d9eaed';
   ctx.fill();
-  if($('#showProfileCheckpoints').checked) {
-    ctx.save();
-    ctx.strokeStyle=CHECKPOINT_COLOR;
-    ctx.lineWidth=1.5;
-    ctx.setLineDash([5,4]);
-    for(const position of checkpointPositions.values()) {
-      ctx.beginPath();
-      ctx.moveTo(X(position.km),pad.t);
-      ctx.lineTo(X(position.km),h-pad.b);
-      ctx.stroke();
-    }
-    ctx.restore();
+  ctx.save();
+  ctx.strokeStyle=CHECKPOINT_COLOR;
+  ctx.lineWidth=1.5;
+  ctx.setLineDash([5,4]);
+  for(const position of checkpointPositions.values()) {
+    ctx.beginPath();
+    ctx.moveTo(X(position.km),pad.t);
+    ctx.lineTo(X(position.km),h-pad.b);
+    ctx.stroke();
   }
+  ctx.restore();
   ctx.beginPath();
   DATA.route.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[3])):ctx.moveTo(X(p[0]),Y(p[3])));
   ctx.strokeStyle=DashboardCommon.BRAND_COLOR;
@@ -665,19 +662,17 @@ function drawProfile() {
     progressContext.stroke();
     progressContext.fillText(`${Math.round(hours)} u`,position,height-pad.bottom+8);
   }
-  if($('#showProgressCheckpoints').checked) {
-    progressContext.save();
-    progressContext.strokeStyle=CHECKPOINT_COLOR;
-    progressContext.lineWidth=1.5;
-    progressContext.setLineDash([5,4]);
-    for(const position of checkpointPositions.values()) {
-      progressContext.beginPath();
-      progressContext.moveTo(pad.left,y(position.km));
-      progressContext.lineTo(width-pad.right,y(position.km));
-      progressContext.stroke();
-    }
-    progressContext.restore();
+  progressContext.save();
+  progressContext.strokeStyle=CHECKPOINT_COLOR;
+  progressContext.lineWidth=1.5;
+  progressContext.setLineDash([5,4]);
+  for(const position of checkpointPositions.values()) {
+    progressContext.beginPath();
+    progressContext.moveTo(pad.left,y(position.km));
+    progressContext.lineTo(width-pad.right,y(position.km));
+    progressContext.stroke();
   }
+  progressContext.restore();
   progressContext.save();
   progressContext.translate(15,pad.top+plotHeight/2);
   progressContext.rotate(-Math.PI/2);
@@ -786,17 +781,14 @@ progressCanvas.addEventListener('pointermove',e=>{
 });
 addEventListener('resize',()=>{drawProfile();drawProgressChart()});
 $('#showDashboardCheckpoints').addEventListener('change',updateCheckpointMap);
-$('#showProfileCheckpoints').addEventListener('change',drawProfile);
-$('#showProgressCheckpoints').addEventListener('change',drawProgressChart);
 function showRouteUnavailable(reason) {
   checkpointRouteReady=false;
   checkpointRouteUnavailable=true;
   renderCheckpointOverview();
-  const guidance='Importeer eerst een GPX via Instellingen > Route-import om het dashboard en de schema-berekeningen te vullen.';
+  const guidance='Importeer eerst een GPX via Instellingen > Route om het dashboard en de schema-berekeningen te vullen.';
   const message=reason?`${reason} ${guidance}`:guidance;
   input.disabled=true;
   input.value='';
-  $('#routeSummary').textContent=reason||'Er is nog geen route geïmporteerd.';
   $('#remaining').textContent='—';
   $('#nextCheckpointDistance').textContent='—';
   $('#nextCheckpointName').textContent='';
@@ -812,7 +804,6 @@ function showRouteUnavailable(reason) {
   $('#scenarioCards').replaceChildren(scenarioMessage);
 
   $('#nearbyHotelsHeading').textContent='Accommodaties langs de route';
-  $('#nearbyHotelsDescription').textContent=guidance;
   $('#nearbyHotelsList').replaceChildren();
   $('#nearbyHotelsStatus').textContent=guidance;
 
@@ -829,12 +820,10 @@ function showRouteUnavailable(reason) {
   $('#profileCardContent .legend').hidden=true;
   $('#profileEmptyState').textContent=message;
   $('#profileEmptyState').hidden=false;
-  $('#profileCheckpointToggleLabel').hidden=true;
   $('#progressCardContent .progress-chart-wrap').hidden=true;
   $('#progressLegend').hidden=true;
   $('#progressEmptyState').textContent=message;
   $('#progressEmptyState').hidden=false;
-  $('#progressCheckpointToggleLabel').hidden=true;
 }
       Promise.all([
         fetch('data.json').then(response=>{
@@ -909,7 +898,6 @@ function showRouteUnavailable(reason) {
           renderProgressLegend(DATA.scenarios);
           input.max = DATA.total;
           input.value = '0';
-          $('#routeSummary').textContent = `Totale lengte ${fmtKm(routeEnd())} · ${DATA.scenarios.map(scenario=>`${scenario.name}: finish ${fmtTime(scenarioFinish(scenario.schedule))}`).join(' · ')}`;
           drawProgressChart();
           initMap();
           update(0);

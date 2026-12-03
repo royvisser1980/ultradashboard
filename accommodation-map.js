@@ -68,7 +68,7 @@
     return content;
   }
 
-  function create(map,{sourceId,layerId,toggle=null,status}) {
+  function create(map,{sourceId,layerId,toggle=null,status,showCount=true}) {
     map.addSource(sourceId,{type:'geojson',data:{type:'FeatureCollection',features:[]}});
     map.addLayer({
       id:layerId,
@@ -90,7 +90,7 @@
       setVisibility();
       status.textContent=features.length===0?
         'Er zijn nog geen opgeslagen accommodaties met geldige coördinaten.':
-        `${features.length} ${features.length===1?'accommodatie':'accommodaties'} met coördinaten op de kaart.`;
+        showCount?`${features.length} ${features.length===1?'accommodatie':'accommodaties'} met coördinaten op de kaart.`:'';
       if(!fitToHotels)return;
       const locations=[...new Map(features.map(feature=>[
         feature.geometry.coordinates.join(','),
