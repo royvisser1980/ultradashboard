@@ -15,7 +15,7 @@
     return /^\+[1-9]\d{6,14}$/.test(phone)?`tel:${phone}`:null;
   }
 
-  function toFeatures(hotels) {
+  function toFeatures(hotels,routeDistances) {
     return hotels.flatMap(hotel=>{
       const coordinates=AccommodationData.getCoordinates(hotel);
       if(!coordinates)return [];
@@ -28,7 +28,8 @@
           address:typeof hotel.address==='string'?hotel.address:'',
           phone:typeof hotel.phone==='string'?hotel.phone:'',
           website:typeof hotel.website==='string'?hotel.website:'',
-          extraInfo:typeof hotel.extraInfo==='string'?hotel.extraInfo:''
+          extraInfo:typeof hotel.extraInfo==='string'?hotel.extraInfo:'',
+          routeDistance:routeDistances.has(hotel.id)?routeDistances.get(hotel.id):null
         }
       }];
     });
@@ -41,6 +42,11 @@
     const address=document.createElement('p');
     address.textContent=hotel.address;
     content.append(name,address);
+    const routeDistance=document.createElement('p');
+    routeDistance.textContent=hotel.routeDistance===null||hotel.routeDistance===undefined?
+      'Afstand tot de route: niet beschikbaar.':
+      `Hemelsbreed van de route: ${RouteGeometry.formatDistanceKm(Number(hotel.routeDistance))}`;
+    content.append(routeDistance);
 
     const phoneUrl=safeAccommodationPhone(hotel.phone);
     if(phoneUrl) {
@@ -84,8 +90,8 @@
     const setVisibility=()=>{
       map.setLayoutProperty(layerId,'visibility',!toggle||toggle.checked?'visible':'none');
     };
-    const setHotels=(hotels,fitToHotels=false)=>{
-      const features=toFeatures(hotels);
+    const setHotels=(hotels,fitToHotels=false,routeDistances=new Map())=>{
+      const features=toFeatures(hotels,routeDistances);
       map.getSource(sourceId).setData({type:'FeatureCollection',features});
       setVisibility();
       status.textContent=features.length===0?

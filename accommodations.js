@@ -35,6 +35,7 @@ const DEMO_HOTELS=[
   geocoder:null
 }));
 let hotelDatabase=null,savedHotels=[],hotelMap=null,hotelMapLayer=null,hotelRouteCoordinates=null;
+let hotelRoute=null,hotelRouteError=null,hotelRouteDistances=new Map();
 let nominatimBusy=false,hotelImportBusy=false,hotelRadiusSaveTimer;
 let hotelsInitializationStarted=false,hotelsInitialized=false,hotelMapStarted=false;
 const hotelMessages=new Map();
@@ -207,7 +208,11 @@ function renderHotels() {
       hotelField('Website',hotel.website,AccommodationMapLayer.safeAccommodationWebsite(hotel.website)),
       hotelField('Extra info',hotel.extraInfo,null,{expandable:true}),
       hotelField('Coördinaten',hasCoordinates(hotel)?
-        `${hotel.latitude.toFixed(5)}, ${hotel.longitude.toFixed(5)}`:'Nog niet opgehaald')
+        `${hotel.latitude.toFixed(5)}, ${hotel.longitude.toFixed(5)}`:'Nog niet opgehaald'),
+      hotelField('Hemelsbreed van de route',hotelRouteDistances.has(hotel.id)?
+        RouteGeometry.formatDistanceKm(hotelRouteDistances.get(hotel.id)):
+        !AccommodationData.getCoordinates(hotel)?'Niet berekend: coördinaten ontbreken.':
+          hotelRouteError?'Niet berekend: route niet beschikbaar.':'Niet berekend: importeer eerst een route.')
     );
     const button=document.createElement('button');
     button.className='button button-secondary';
@@ -254,21 +259,6 @@ function initializeHotelCollapsibleCards() {
   }
 }
 
-async function loadHotelRouteCoordinates() {
-  const data=await RouteStorage.load();
-  if(!data)return null;
-  if(!Array.isArray(data.route)||data.route.length<2) {
-    throw new Error('De routedata bevat geen bruikbare route.');
-  }
-  return data.route.map((point,index)=>{
-    if(!Array.isArray(point)||!Number.isFinite(point[1])||!Number.isFinite(point[2])||
-       Math.abs(point[1])>180||Math.abs(point[2])>90) {
-      throw new Error(`Routepunt ${index+1} bevat ongeldige coördinaten.`);
-    }
-    return [point[1],point[2]];
-  });
-}
-
 function fitHotelMapToRouteAndHotels() {
   const bounds=new maplibregl.LngLatBounds();
   hotelRouteCoordinates.forEach(coordinates=>bounds.extend(coordinates));
@@ -309,9 +299,10 @@ function initializeHotelMap() {
         layerId:'saved-accommodations-points',
         status:$('#hotelMapStatus')
       });
-      hotelMapLayer.setHotels(savedHotels);
+      hotelMapLayer.setHotels(savedHotels,false,hotelRouteDistances);
       try {
-        const routeCoordinates=await loadHotelRouteCoordinates();
+        if(hotelRouteError)throw hotelRouteError;
+        const routeCoordinates=hotelRoute?hotelRoute.map(point=>[point[1],point[2]]):null;
         if(routeCoordinates) {
           hotelMap.addSource('route', {
             type:'geojson',
@@ -338,11 +329,11 @@ function initializeHotelMap() {
         } else {
           $('#hotelMapWarn').textContent='Importeer eerst een GPX via Route om de route op deze kaart te tonen.';
           $('#hotelMapWarn').style.display='block';
-          hotelMapLayer.setHotels(savedHotels,true);
+          hotelMapLayer.setHotels(savedHotels,true,hotelRouteDistances);
         }
       } catch(error) {
         console.error('De route kon niet op de kaart met accommodaties worden getoond.',error);
-        hotelMapLayer.setHotels(savedHotels,true);
+        hotelMapLayer.setHotels(savedHotels,true,hotelRouteDistances);
         $('#hotelMapWarn').textContent=error.message||'De route kon niet op de kaart met accommodaties worden getoond.';
         $('#hotelMapWarn').style.display='block';
       }
@@ -361,13 +352,24 @@ function initializeHotelMap() {
 }
 
 async function refreshHotels(fitMap=false) {
+  const previousHotels=new Map(savedHotels.map(hotel=>[hotel.id,AccommodationData.getCoordinates(hotel)]));
+  const previousDistances=hotelRouteDistances;
   savedHotels=await readAllHotels();
+  hotelRouteDistances=new Map(savedHotels.flatMap(hotel=>{
+    const coordinates=AccommodationData.getCoordinates(hotel);
+    if(!hotelRoute||!coordinates)return [];
+    const previous=previousHotels.get(hotel.id);
+    const distance=previous&&previous.longitude===coordinates.longitude&&previous.latitude===coordinates.latitude&&
+      previousDistances.has(hotel.id)?previousDistances.get(hotel.id):
+      RouteGeometry.nearestRouteDistanceKm(hotelRoute,coordinates);
+    return [[hotel.id,distance]];
+  }));
   renderHotels();
   if(hotelMapLayer) {
-    hotelMapLayer.setHotels(savedHotels);
+    hotelMapLayer.setHotels(savedHotels,false,hotelRouteDistances);
     if(fitMap) {
       if(hotelRouteCoordinates)fitHotelMapToRouteAndHotels();
-      else hotelMapLayer.setHotels(savedHotels,true);
+      else hotelMapLayer.setHotels(savedHotels,true,hotelRouteDistances);
     }
   }
 }
@@ -665,7 +667,16 @@ function showAccommodationTab() {
   if($('#panel-accommodaties').hidden)return;
   if(!hotelsInitializationStarted) {
     hotelsInitializationStarted=true;
-    initializeDemoHotels().catch(error=>{
+    (async()=>{
+      try {
+        const routeData=await RouteStorage.load();
+        hotelRoute=routeData?routeData.route:null;
+      } catch(error) {
+        console.error('De route voor de afstanden tot accommodaties kon niet worden geladen.',error);
+        hotelRouteError=error;
+      }
+      await initializeDemoHotels();
+    })().catch(error=>{
       console.error('De voorbeeldaccommodaties konden niet uit IndexedDB worden opgehaald.',error);
       setHotelStatus(error.message||'De accommodaties konden niet uit de lokale browseropslag worden geladen.');
     }).finally(()=>{

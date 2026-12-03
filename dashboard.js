@@ -5,7 +5,7 @@ const DEFAULT_HOTEL_RADIUS_KM=10;
 const CURRENT_KM_COLOR=getComputedStyle(document.documentElement).getPropertyValue('--current-km-color').trim();
 const CHECKPOINT_COLOR=getComputedStyle(document.documentElement).getPropertyValue('--checkpoint-color').trim();
 let isEditing=false;
-let storedHotels=[],hotelDataLoaded=false,hotelDataError=null;
+let storedHotels=[],hotelDataLoaded=false,hotelDataError=null,hotelRouteDistances=new Map();
 let storedCheckpoints=[],checkpointDataLoaded=false,checkpointDataError=null;
 let checkpointPositions=new Map();
 let checkpointRouteReady=false,checkpointRouteUnavailable=false,checkpointLoadVersion=0;
@@ -370,6 +370,9 @@ function renderNearbyHotels(routePoint) {
     const address=document.createElement('span');
     address.textContent=item.hotel.address||'Adres onbekend';
     details.append(name,address);
+    const routeDistance=document.createElement('span');
+    routeDistance.textContent=`Hemelsbreed van de route: ${RouteGeometry.formatDistanceKm(hotelRouteDistances.get(item.hotel.id))}`;
+    details.append(routeDistance);
     const websiteValue=typeof item.hotel.website==='string'?item.hotel.website.trim():'';
     const websiteUrl=websiteValue?
       AccommodationMapLayer.safeAccommodationWebsite(/^https?:\/\//i.test(websiteValue)?websiteValue:`https://${websiteValue}`):
@@ -399,9 +402,13 @@ function renderNearbyHotels(routePoint) {
 function loadNearbyHotels() {
   readStoredHotels().then(hotels=>{
     storedHotels=hotels;
+    hotelRouteDistances=new Map(hotels.flatMap(hotel=>{
+      const coordinates=AccommodationData.getCoordinates(hotel);
+      return coordinates?[[hotel.id,RouteGeometry.nearestRouteDistanceKm(DATA.route,coordinates)]]:[];
+    }));
     hotelDataLoaded=true;
     hotelDataError=null;
-    if(dashboardHotelLayer)dashboardHotelLayer.setHotels(hotels);
+    if(dashboardHotelLayer)dashboardHotelLayer.setHotels(hotels,false,hotelRouteDistances);
     renderNearbyHotels(interp(cursorKm));
   }).catch(error=>{
     console.error('De accommodatiegegevens konden niet uit browseropslag worden geladen.',error);
@@ -471,7 +478,7 @@ function initMap() {
         showCount:false
       });
       map.moveLayer('dashboard-checkpoint-markers');
-      dashboardHotelLayer.setHotels(storedHotels);
+      dashboardHotelLayer.setHotels(storedHotels,false,hotelRouteDistances);
       if(hotelDataError) {
         $('#dashboardHotelStatus').textContent=`Accommodatiegegevens niet beschikbaar: ${hotelDataError}`;
       }

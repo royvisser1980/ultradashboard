@@ -38,6 +38,18 @@ const RouteGeometry=(()=>{
     };
   }
 
+  function nearestRouteDistanceKm(route,coordinates) {
+    let distance=Infinity;
+    for(let i=0;i<route.length-1;i++) {
+      distance=Math.min(distance,segmentPosition(route,coordinates,i).distance);
+    }
+    return distance;
+  }
+
+  function formatDistanceKm(distance) {
+    return `${distance.toFixed(2).replace('.',',')} km`;
+  }
+
   function matchCheckpointPositions(route,checkpoints) {
     const located=checkpoints.map((checkpoint,index)=>({
       index,coordinates:AccommodationData.getCoordinates(checkpoint)
@@ -81,5 +93,7 @@ const RouteGeometry=(()=>{
     return matches;
   }
 
-  return Object.freeze({distanceBetweenCoordinatesKm,matchCheckpointPositions});
+  return Object.freeze({
+    distanceBetweenCoordinatesKm,nearestRouteDistanceKm,formatDistanceKm,matchCheckpointPositions
+  });
 })();

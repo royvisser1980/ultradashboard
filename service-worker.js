@@ -1,4 +1,4 @@
-const CACHE_NAME='ultradashboard-pwa-v26';
+const CACHE_NAME='ultradashboard-pwa-v27';
 const APP_SHELL=[
   './index.html',
   './settings.html',
@@ -6,18 +6,18 @@ const APP_SHELL=[
   './dashboard-common.js?v=4',
   './accommodation-data.js?v=2',
   './geocoding.js?v=2',
-  './dashboard.js?v=10',
+  './dashboard.js?v=11',
   './checkpoint-data.js?v=3',
   './settings-page.js?v=5',
   './settings.js?v=6',
   './schedule.js?v=2',
   './route-storage.js?v=2',
   './route-import.js?v=4',
-  './route-geometry.js?v=1',
-  './accommodation-map.js?v=5',
+  './route-geometry.js?v=2',
+  './accommodation-map.js?v=6',
   './spreadsheet-utils.js?v=1',
   './accommodation-workbook.js?v=1',
-  './accommodations.js?v=12',
+  './accommodations.js?v=13',
   './checkpoints.js?v=6',
   './backup.js?v=2',
   './pwa.js?v=1',
