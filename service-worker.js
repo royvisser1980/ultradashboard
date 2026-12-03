@@ -1,4 +1,4 @@
-const CACHE_NAME='ultradashboard-pwa-v19';
+const CACHE_NAME='ultradashboard-pwa-v20';
 const APP_SHELL=[
   './index.html',
   './accommodations.html',
@@ -24,7 +24,7 @@ const APP_SHELL=[
   './borderline700-logo.png?v=2',
   './icon-192.png?v=2',
   './icon-512.png?v=2',
-  './manifest.webmanifest?v=2'
+  './manifest.webmanifest?v=3'
 ];
 
 self.addEventListener('install',event=>{

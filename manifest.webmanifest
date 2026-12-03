@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "BORDERLINE700 - Gouda-Luxemburg-Gouda ritdashboard",
-  "short_name": "BORDERLINE700",
+  "name": "Ultraplanner",
+  "short_name": "Ultraplanner",
   "description": "Ritdashboard voor de Gouda-Luxemburg-Gouda route.",
   "start_url": "./index.html",
   "scope": "./",
