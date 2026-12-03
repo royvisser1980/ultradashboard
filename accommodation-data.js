@@ -37,6 +37,38 @@
     });
   }
 
+  function readBackup(database) {
+    return new Promise((resolve,reject)=>{
+      const transaction=database.transaction([STORE_NAME,METADATA_STORE_NAME],'readonly');
+      const hotels=transaction.objectStore(STORE_NAME).getAll();
+      const metadata=transaction.objectStore(METADATA_STORE_NAME).getAll();
+      transaction.oncomplete=()=>resolve({hotels:hotels.result,metadata:metadata.result});
+      transaction.onabort=()=>reject(transaction.error||new Error('De accommodatiegegevens konden niet worden gelezen.'));
+      transaction.onerror=()=>reject(transaction.error||new Error('De accommodatiegegevens konden niet worden gelezen.'));
+    });
+  }
+
+  function replaceBackup(database,backup) {
+    return new Promise((resolve,reject)=>{
+      const transaction=database.transaction([STORE_NAME,METADATA_STORE_NAME],'readwrite');
+      const hotels=transaction.objectStore(STORE_NAME);
+      const metadata=transaction.objectStore(METADATA_STORE_NAME);
+      try {
+        hotels.clear();
+        metadata.clear();
+        for(const hotel of backup.hotels)hotels.put(hotel);
+        for(const item of backup.metadata)metadata.put(item);
+      } catch(error) {
+        transaction.abort();
+        reject(error);
+        return;
+      }
+      transaction.oncomplete=()=>resolve();
+      transaction.onabort=()=>reject(transaction.error||new Error('De accommodatiegegevens konden niet worden hersteld.'));
+      transaction.onerror=()=>reject(transaction.error||new Error('De accommodatiegegevens konden niet worden hersteld.'));
+    });
+  }
+
   function getCoordinates(hotel) {
     if(hotel.longitude===null||hotel.longitude===undefined||hotel.longitude===''||
        hotel.latitude===null||hotel.latitude===undefined||hotel.latitude==='')return null;
@@ -57,6 +89,8 @@
     METADATA_STORE_NAME,
     openDatabase,
     readAllHotels,
+    readBackup,
+    replaceBackup,
     getCoordinates,
     hasCoordinates
   });

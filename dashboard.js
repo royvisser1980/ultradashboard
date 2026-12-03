@@ -81,7 +81,7 @@ function pauseText(p) {
     scenario.infoElement=info
   }
 } let map,marker;
-const CARD_STATE_STORAGE_KEY='ultradashboard.dashboardCardState';
+const CARD_STATE_STORAGE_KEY=DashboardCommon.DASHBOARD_CARD_STATE_STORAGE_KEY;
 let cardStates={};
 function applyCardCollapsed(card,collapsed) {
   const toggle=card.querySelector('.card-toggle');

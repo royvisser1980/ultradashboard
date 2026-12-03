@@ -24,6 +24,10 @@ button.settings-link:disabled{opacity:.55;cursor:not-allowed}
 .settings-status{min-height:1.45em;margin:10px 0;color:var(--muted);font-size:13px}
 .settings-status.is-error{color:#9a3412}
 html.settings-page,html.dashboard-page{overflow-y:scroll;scrollbar-gutter:stable}
+.settings-backup{margin-top:16px}
+.settings-backup summary{font-weight:650;cursor:pointer;color:var(--brand)}
+.settings-backup summary:focus-visible{outline:3px solid #025a7055;outline-offset:3px}
+.settings-backup #backupStatus:empty{display:none}
 .settings-tabs-hint{display:none}
 .settings-tabs{position:relative;z-index:1;display:flex;gap:3px;overflow-x:auto;overflow-y:hidden;margin:0 0 -1px;padding:4px 4px 0;scrollbar-width:none}
 .settings-tabs::-webkit-scrollbar{display:none}

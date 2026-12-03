@@ -65,5 +65,10 @@ const RouteStorage=(()=>{
     await cache.put(ROUTE_KEY,response);
   }
 
-  return Object.freeze({load,save});
+  async function clear() {
+    const cache=await getCache();
+    await cache.delete(ROUTE_KEY);
+  }
+
+  return Object.freeze({load,save,clear,validate});
 })();

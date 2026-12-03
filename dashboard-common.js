@@ -1,6 +1,7 @@
 (function(global) {
   const SETTINGS_STORAGE_KEY='ultradashboard.settings';
   const LEGACY_START_STORAGE_KEY='ultradashboard.startTime';
+  const DASHBOARD_CARD_STATE_STORAGE_KEY='ultradashboard.dashboardCardState';
   const BRAND_COLOR='#025a70';
 
   function defaultScenarios(schedules) {
@@ -17,6 +18,7 @@
   global.DashboardCommon=Object.freeze({
     SETTINGS_STORAGE_KEY,
     LEGACY_START_STORAGE_KEY,
+    DASHBOARD_CARD_STATE_STORAGE_KEY,
     BRAND_COLOR,
     defaultScenarios,
     hasSpeedZones

@@ -78,6 +78,16 @@ const CheckpointData=(()=>{
     });
   }
 
+  function replaceAll(database,checkpoints) {
+    return new Promise((resolve,reject)=>{
+      const transaction=database.transaction(STORE_NAME,'readwrite');
+      transaction.objectStore(STORE_NAME).put(checkpoints,LIST_KEY);
+      transaction.oncomplete=()=>resolve();
+      transaction.onabort=()=>reject(transaction.error||new Error('De checkpoints konden niet worden hersteld.'));
+      transaction.onerror=()=>reject(transaction.error||new Error('De checkpoints konden niet worden hersteld.'));
+    });
+  }
+
   function setCoordinates(database,index,expected,coordinates) {
     return new Promise((resolve,reject)=>{
       const transaction=database.transaction(STORE_NAME,'readwrite');
@@ -109,5 +119,5 @@ const CheckpointData=(()=>{
     });
   }
 
-  return Object.freeze({openDatabase,readAll,replaceImported,setCoordinates});
+  return Object.freeze({openDatabase,readAll,replaceAll,replaceImported,setCoordinates});
 })();

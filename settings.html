@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
     <title>Instellingen - Ultraplanner</title>
     <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
-    <link href="styles.css?v=17" rel="stylesheet">
+    <link href="styles.css?v=18" rel="stylesheet">
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
       integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"
@@ -209,20 +209,39 @@
       </section>
       </section>
       </div>
+      <details class="card settings-backup">
+        <summary>Alle gegevens overzetten</summary>
+        <p class="small">
+          Download één JSON-back-up met de route, instellingen, checkpoints, accommodaties en opgeslagen coördinaten.
+          Importeren vervangt alle bestaande gegevens in deze browser. Bewaar het bestand zorgvuldig: het kan adressen
+          en andere persoonlijke gegevens bevatten. Import en export gebeuren lokaal, zonder externe dienst.
+          Sluit andere Ultraplanner-tabbladen voordat je importeert.
+        </p>
+        <div class="hotel-import-controls">
+          <button id="exportBackup" class="button button-secondary" type="button">Alle gegevens downloaden</button>
+          <label for="backupFile">Back-upbestand (.json)</label>
+          <input id="backupFile" type="file" accept=".json,application/json">
+          <button id="importBackup" class="button button-secondary" type="button" disabled>
+            Back-up importeren en vervangen
+          </button>
+        </div>
+        <p id="backupStatus" class="small" role="status" aria-live="polite"></p>
+      </details>
     </main>
-    <script src="dashboard-common.js?v=2"></script>
+    <script src="dashboard-common.js?v=3"></script>
     <script src="schedule.js?v=2"></script>
-    <script src="route-storage.js?v=1"></script>
+    <script src="route-storage.js?v=2"></script>
     <script src="spreadsheet-utils.js?v=1"></script>
-    <script src="accommodation-data.js?v=1"></script>
+    <script src="accommodation-data.js?v=2"></script>
     <script src="geocoding.js?v=2"></script>
-    <script src="checkpoint-data.js?v=2"></script>
+    <script src="checkpoint-data.js?v=3"></script>
     <script src="accommodation-map.js?v=4"></script>
     <script src="settings-page.js?v=2"></script>
     <script src="route-import.js?v=3"></script>
     <script src="settings.js?v=4"></script>
     <script src="checkpoints.js?v=4"></script>
     <script src="accommodations.js?v=10"></script>
+    <script src="backup.js?v=1"></script>
     <script src="pwa.js?v=1"></script>
   </body>
 </html>
